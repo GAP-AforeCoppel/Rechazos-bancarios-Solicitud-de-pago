@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Consultas Coppel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #F4F6F8; }
+        
+        /* --- DISEÑO DE PESTAÑAS (Segmented Control) --- */
+        
+        /* Contenedor principal de los botones */
+        .tabs-wrapper {
+            background-color: #F1F5F9; /* Gris muy suave */
+            padding: 6px; 
+            border-radius: 16px; /* Bordes más redondeados */
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.03); /* Sombra interna sutil */
+            display: flex;
+            gap: 8px; /* Espacio entre botones */
+        }
+
+        /* Botón base */
+        .tab-btn {
+            flex: 1;
+            padding: 12px 24px; /* Relleno amplio */
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #64748B; /* Gris medio */
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap; /* Evita salto de línea */
+        }
+
+        /* Efecto Hover para botones inactivos */
+        .tab-btn:not(.active):hover {
+            background-color: rgba(255, 255, 255, 0.6);
+            color: #475569;
+        }
+
+        /* Estado ACTIVO */
+        .tab-btn.active {
+            background-color: #FFFFFF;
+            color: #0059B2; /* Azul Coppel */
+            font-weight: 700;
+            box-shadow: 0 4px 12px -2px rgba(0, 89, 178, 0.15); /* Sombra más pronunciada */
+            border-color: rgba(0, 0, 0, 0.02);
+            transform: translateY(-1px); /* Elevación ligera */
+        }
+
+        /* Animación del icono */
+        .tab-btn i {
+            font-size: 1.1em;
+            transition: transform 0.3s ease;
+        }
+        
+        .tab-btn.active i {
+            transform: scale(1.15);
+        }
+
+        /* Indicador sutil para móvil */
+        @media (max-width: 640px) {
+            .tab-btn {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden bg-[#F4F6F8]">
+
+    <!-- 1. HEADER CON LOGO Y PESTAÑAS EN UNA LÍNEA -->
+    <header class="bg-white z-20 pt-4 pb-4 px-6 border-b border-gray-100 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
+        <div class="max-w-7xl mx-auto flex flex-row items-center justify-between gap-4 overflow-x-auto scrollbar-hide">
+            
+            <!-- LOGO PRINCIPAL (Tamaño ajustado h-7 md:h-9) -->
+            <div class="flex-shrink-0">
+                <svg class="h-7 md:h-9 w-auto" width="556" height="74" viewBox="0 0 556 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M340.339 56.9215C326.007 54.7744 316.725 46.2848 314.584 33.7563C312.425 21.1261 317.999 9.12967 329.538 3.27804C346.526 -5.33769 365.356 3.90738 369.557 20.7765C364.251 20.5466 359.081 23.1321 355.112 16.3239C351.507 10.14 341.64 9.04154 334.756 12.5317C327.516 16.2024 323.359 25.2029 325.435 32.7156C327.817 41.3329 335.019 47.2783 343.336 46.141C347.458 45.5774 352.269 43.6066 354.943 40.6317C357.89 37.3535 360.491 35.9959 364.558 36.4754C366.024 36.6483 367.527 36.5032 369.032 36.5032C367.947 48.1971 355.691 56.9615 340.339 56.9215Z" fill="#2C3B73"/>
+<path d="M139.649 0.99712C140.991 1.52433 142.462 1.85043 142.733 2.60604C149.032 20.2229 155.201 37.8862 161.668 56.324C158.763 56.324 156.484 56.1432 154.246 56.3698C151.452 56.6527 149.704 55.7662 149.338 52.8772C148.68 47.6883 145.707 45.9677 140.735 46.7753C138.952 47.065 137.058 47.0137 135.256 46.7867C129.236 46.0286 124.453 46.8865 123.587 54.2737C123.495 55.0548 121.796 56.1223 120.76 56.2259C118.014 56.5003 115.222 56.3189 111.808 56.3189C116.335 43.5057 120.629 31.348 124.927 19.1914C126.197 15.5986 127.991 12.0989 128.637 8.39811C129.745 2.05372 133.091 -0.250896 139.649 0.99712ZM133.692 25.0731C132.532 28.6068 131.372 32.1405 130.124 35.9415C134.789 35.9415 138.865 35.9415 143.548 35.9415C141.302 29.5589 139.21 23.6148 136.778 16.7038C135.546 20.0079 134.739 22.1736 133.692 25.0731Z" fill="#2C3B72"/>
+<path d="M455.27 41.9795C451.179 55.7597 442.311 59.4374 426.122 54.1697C426.122 60.5469 426.122 66.8134 426.122 73.4445C422.701 73.4445 419.628 73.4445 415.834 73.4445C415.834 64.5042 415.834 55.4177 415.834 46.3312C415.834 37.1863 415.834 28.0415 415.834 18.3725C419.813 18.9475 424.038 15.9689 426.926 21.0428C433.682 16.507 440.811 16.0785 447.706 20.7997C455.046 25.8251 456.511 33.2843 455.27 41.9795ZM440.23 45.9973C445.267 42.2099 446.775 37.408 444.393 32.7385C442.214 28.4659 437.6 26.3298 433.182 27.5484C427.696 29.0617 424.769 34.2847 426.216 39.9769C427.683 45.7434 432.698 48.1564 440.23 45.9973Z" fill="#2B3A72"/>
+<path d="M490.404 54.4598C483.514 58.0816 477.036 57.7738 470.072 53.6449C470.072 60.4415 470.072 66.7611 470.072 73.4462C466.301 73.4462 463.09 73.4462 459.545 73.4462C459.545 55.2636 459.545 37.0749 459.545 18.4023C463.415 18.8683 467.777 15.9973 470.642 20.9883C479.975 15.384 490.289 17.0381 495.8 25.0231C502.186 34.2759 499.963 47.0509 490.404 54.4598ZM487.946 42.0115C490.778 33.1503 485.488 25.714 477.499 27.3661C472.903 28.3164 470.261 31.2707 469.68 35.836C469.075 40.5963 470.979 44.3083 475.335 46.4385C479.443 48.4477 483.72 47.0191 487.946 42.0115Z" fill="#2D3D74"/>
+<path d="M37.7244 29.6181C41.1263 40.6172 37.9386 50.0455 29.494 54.7446C21.4336 59.2299 10.6506 57.4554 4.92336 50.5078C-0.302023 44.1689 -1.46369 37.0061 1.89818 29.4883C4.98622 22.5828 10.4405 18.5083 18.1333 18.0058C27.0582 17.4228 33.4997 21.3497 37.7244 29.6181Z" fill="#F6D217"/>
+<path d="M263.449 54.7651C254.342 48.2139 251.37 38.5338 255.302 29.1936C258.854 20.7559 267.752 16.2697 277.506 17.999C287.468 19.7655 293.721 28.9966 292.583 40.7901C283.26 40.7901 273.874 40.7901 264.361 40.7901C266.384 47.6351 273.222 50.2065 278.486 46.5145C283.504 42.9946 284.505 42.8009 291.6 43.9758C288.639 55.3438 276.922 59.9563 263.449 54.7651ZM275.434 32.1856C277.296 32.1856 279.159 32.1856 281.452 32.1856C277.047 25.1303 269.608 25.231 265.026 32.1857C268.42 32.1857 271.462 32.1857 275.434 32.1856Z" fill="#2B3B72"/>
+<path d="M534.258 43.4405C536.487 43.4406 538.302 43.4406 540.164 43.4406C538.487 52.9373 528.752 58.6725 517.963 56.7687C507.552 54.9317 500.625 44.9056 502.359 34.1841C504.162 23.0364 514.319 16.0109 525.858 17.9304C536.11 19.6358 542.657 29.4148 540.939 40.8794C531.742 40.8794 522.485 40.8794 513.153 40.8794C514.857 48.1351 522.654 50.3353 528.291 45.6864C529.76 44.4746 531.973 44.1645 534.258 43.4405ZM515.198 32.1428C520.06 32.1428 524.922 32.1428 530.286 32.1428C527.91 27.6029 524.44 26.2051 520.777 27.1507C518.391 27.7668 516.488 30.2555 515.198 32.1428Z" fill="#2B3B72"/>
+<path d="M392.081 56.946C380.231 56.2646 372.113 47.8169 372.402 36.9277C372.689 26.0933 381.155 17.663 391.854 17.5557C402.772 17.4463 411.607 25.9985 411.869 36.9292C412.125 47.6331 403.792 56.2554 392.081 56.946ZM390.895 46.9124C398.091 46.5626 402.009 42.3974 401.215 35.9422C400.521 30.3066 395.783 26.7536 390.204 27.8771C385.972 28.7294 383.608 31.575 382.989 35.7526C382.214 40.9888 384.377 44.2182 390.895 46.9124Z" fill="#2C3B72"/>
+<path d="M192.921 20.6568C200.76 16.3858 208.245 16.3166 215.301 21.3537C222.119 26.2208 224.21 33.2923 222.784 41.212C221.367 49.0871 216.482 54.2388 208.663 56.3718C199.844 58.7776 190.318 54.5788 186.268 46.5578C181.654 37.4181 184.074 27.6373 192.921 20.6568ZM195.176 41.1043C198.426 46.5846 202.75 48.3158 207.509 46.0418C212.218 43.7918 214.272 38.2386 212.208 33.338C210.312 28.836 205.278 26.5816 200.602 28.1402C195.898 29.7082 193.661 34.5589 195.176 41.1043Z" fill="#2B3A72"/>
+<path d="M165.561 37.9461C165.561 34.4692 165.561 31.4886 165.561 28.1722C163.532 27.9872 161.759 27.8257 159.56 27.6253C159.56 24.807 159.56 21.9152 159.56 18.5779C161.207 18.3736 163.104 18.1383 164.943 17.9101C168.138 2.52085 170.356 0.412291 182.747 1.26176C182.747 4.28079 182.747 7.33533 182.747 10.8047C178.242 10.5788 175.067 11.949 176.486 17.8485C178.306 18.0336 180.376 18.2442 182.782 18.4889C182.782 21.4737 182.782 24.3623 182.782 27.5787C180.771 27.733 178.83 27.8818 176.335 28.0733C176.335 37.2611 176.335 46.4933 176.335 56.0202C172.545 56.0202 169.309 56.0202 165.561 56.0202C165.561 50.0169 165.561 44.2296 165.561 37.9461Z" fill="#2B3B72"/>
+<path d="M545.363 7.10291C545.363 4.98572 545.363 3.34527 545.363 1.34961C548.938 1.34961 552.168 1.34961 555.755 1.34961C555.755 19.435 555.755 37.6519 555.755 56.1C552.46 56.1 549.197 56.1 545.363 56.1C545.363 39.7756 545.363 23.6776 545.363 7.10291Z" fill="#2D3D74"/>
+<path d="M231.177 18.1908C234.519 18.2788 238.146 16.9843 238.238 20.9426C242.581 19.7823 246.868 18.6368 251.803 17.3184C251.803 21.6209 251.803 24.6918 251.803 28.553C249.955 28.553 248.037 28.4951 246.124 28.5638C240.188 28.7769 238.126 30.8033 238.017 36.849C237.903 43.1501 237.992 49.4548 237.992 56.0465C234.293 56.0465 230.888 56.0465 227.187 56.0465C227.187 44.133 227.106 32.5105 227.34 20.8943C227.359 19.9708 229.552 19.091 231.177 18.1908Z" fill="#2F3F75"/>
+<path d="M68.8564 42.9576C66.3853 36.6775 67.4424 31.9964 71.7758 28.8347C75.5537 26.0783 81.0808 26.2679 84.7851 29.2809C88.5819 32.3691 89.6915 37.754 87.4644 42.4041C83.7905 50.0749 72.8549 50.1554 68.8564 42.9576Z" fill="#F6D219"/>
+<path d="M57.0612 27.5603C63.4355 31.0671 65.58 36.3009 63.173 41.7436C60.9169 46.8451 55.0533 49.5034 49.9314 47.7468C44.578 45.9108 41.7067 40.1766 43.2356 34.3748C44.6923 28.8469 49.6044 26.3017 57.0612 27.5603Z" fill="#F6D219"/>
+<path d="M133.812 24.7065C134.739 22.1739 135.546 20.0082 136.778 16.7041C139.21 23.6152 141.302 29.5593 143.548 35.9419C138.865 35.9419 134.789 35.9419 130.124 35.9419C131.372 32.1408 132.532 28.6071 133.812 24.7065Z" fill="#F6F7F9"/>
+<path d="M439.868 46.1843C432.698 48.1567 427.683 45.7437 426.216 39.9772C424.769 34.2849 427.696 29.062 433.182 27.5487C437.6 26.3301 442.214 28.4661 444.393 32.7387C446.775 37.4083 445.267 42.2102 439.868 46.1843Z" fill="#FAFBFC"/>
+<path d="M487.732 42.3384C483.72 47.0188 479.443 48.4475 475.335 46.4382C470.979 44.308 469.075 40.596 469.68 35.8357C470.261 31.2704 472.903 28.3162 477.499 27.3658C485.489 25.7137 490.778 33.15 487.732 42.3384Z" fill="#F9F9FB"/>
+<path d="M390.504 46.8535C384.377 44.2182 382.214 40.9888 382.989 35.7526C383.608 31.575 385.972 28.7294 390.204 27.8771C395.783 26.7536 400.521 30.3066 401.215 35.9422C402.009 42.3974 398.091 46.5626 390.504 46.8535Z" fill="#FAFBFC"/>
+<path d="M195.071 40.7347C193.661 34.5583 195.898 29.7076 200.602 28.1396C205.278 26.581 210.312 28.8354 212.208 33.3373C214.272 38.238 212.218 43.7911 207.509 46.0411C202.75 48.3151 198.426 46.584 195.071 40.7347Z" fill="#F9F9FB"/>
+</svg>
+            </div>
+
+            <!-- Contenedor Estilizado -->
+            <div class="tabs-wrapper flex-shrink-0">
+                <!-- Botón Tab 1 -->
+                <button onclick="switchTab('rechazos')" id="btn-rechazos" class="tab-btn active">
+                    <i class="fa-solid fa-ban text-red-500"></i>
+                    <span>Rechazos Bancarios</span>
+                </button>
+                
+                <!-- Botón Tab 2 -->
+                <button onclick="switchTab('pagos')" id="btn-pagos" class="tab-btn">
+                    <i class="fa-solid fa-file-invoice-dollar text-green-600"></i>
+                    <span>Solicitud de Pago</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- 2. ÁREA DE CONTENIDO (IFRAMES) -->
+    <!-- Usamos Iframes para aislar completamente el CSS y JS de cada aplicación -->
+    <main class="flex-grow relative w-full bg-[#F4F6F8]">
+        
+        <!-- Contenedor Rechazos -->
+        <iframe id="frame-rechazos" class="w-full h-full absolute top-0 left-0 border-none" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+        
+        <!-- Contenedor Pagos (Oculto por defecto) -->
+        <iframe id="frame-pagos" class="w-full h-full absolute top-0 left-0 border-none hidden" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+
+    </main>
+
+    <!-- 3. ALMACENAMIENTO DE CÓDIGO ORIGINAL (NO TOCAR) -->
+    <!-- Pegamos aquí el código 1 intacto dentro de un textarea oculto -->
+    <textarea id="code-rechazos" style="display:none;">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Rechazos Bancarios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Fuente Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Configuración de colores Institucionales -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        coppel: {
+                            blue: '#0059B2',
+                            dark: '#003366',
+                            yellow: '#FFCA05',
+                            gray: '#F4F6F8',
+                            text: '#333333'
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px rgba(0,0,0,0.07)',
+                        'hover': '0 10px 15px rgba(0,0,0,0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4F6F8;
+            color: #333333;
+            font-size: 16px; 
+        }
+
+        .btn-primary {
+            background-color: #0059B2;
+            color: white;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            background-color: #004494;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #0059B2;
+            border: 2px solid #0059B2;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #F0F7FF;
+        }
+
+        .coppel-input {
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .coppel-input:focus {
+            border-color: #0059B2;
+            box-shadow: 0 0 0 3px rgba(0, 89, 178, 0.15);
+            outline: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; margin-top: 10px; }
+            to { opacity: 1; margin-top: 0; }
+        }
+        .animate-enter {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        /* --- NUEVA ANIMACIÓN DE FLOTACIÓN --- */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .printable-area { 
+                position: absolute; top: 0; left: 0; width: 100%; 
+                border: 1px solid #ddd;
+            }
+            #illustrationColumn, #initialIllustration { display: none; }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen bg-white md:bg-[#F4F6F8]">
+
+    <!-- Main Content -->
+    <!-- ANCHO AUMENTADO: Se cambió max-w-5xl a max-w-7xl -->
+    <main class="flex-grow w-full max-w-7xl mx-auto px-6 py-6 flex flex-col justify-center">
+
+        <!-- SEARCH SECTION (Initial State) -->
+        <div id="searchContainer" class="w-full transition-all duration-300 mt-4 md:mt-8">
+            <div class="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12">
+                
+                <!-- Search Card -->
+                <div class="w-full lg:w-1/2 max-w-lg">
+                    <div class="bg-white rounded-xl shadow-card p-8 border border-gray-100">
+                        <h2 class="text-2xl md:text-3xl font-bold text-coppel-dark mb-2">Consulta de Rechazos Bancarios</h2>
+                        <p class="text-base text-gray-500 mb-6">Ingresa el NSS para verificar estatus bancario</p>
+
+                        <div class="flex flex-col gap-4">
+                            <div class="w-full relative">
+                                <label for="nssInput" class="block text-xs font-bold text-gray-600 mb-1.5 ml-1 uppercase tracking-wide">
+                                    Número de Seguridad Social
+                                </label>
+                                <div class="relative">
+                                    <input type="text" id="nssInput" 
+                                        class="coppel-input w-full pl-4 pr-10 py-3 text-xl text-gray-800 placeholder-gray-300 font-medium tracking-wide"
+                                        placeholder="00000000000"
+                                        maxlength="11"
+                                        oninput="cleanInput(this)"
+                                        onkeypress="handleKeyPress(event)">
+                                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-coppel-blue">
+                                        <i class="fa-regular fa-id-card text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="performSearch()" class="btn-primary py-3 px-6 font-bold text-lg w-full shadow-md hover:shadow-lg flex justify-center items-center gap-2 mt-2">
+                                <span>Consultar Estatus</span>
+                                <i class="fa-solid fa-arrow-right text-sm"></i>
+                            </button>
+
+                            <!-- ZONA DE AVISOS (TICKER) -->
+                            <!-- Aquí se insertará el contenido de A1:I1 -->
+                            <div id="statusTicker" class="hidden mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 font-medium text-center animate-pulse shadow-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bullhorn"></i>
+                                <span id="statusText">Cargando avisos...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Initial Illustration (Right Side) -->
+                <div id="initialIllustration" class="w-full lg:w-1/2 max-w-md flex justify-center lg:justify-start">
+                    <!-- NUEVA IMAGEN SVG PARA PANTALLA PRINCIPAL CON ANIMACIÓN FLOTANTE -->
+                    <svg width="100%" height="auto" viewBox="0 0 788 605" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl animate-float">
+                        <g clip-path="url(#clip0_3188_24284)">
+                        <rect width="788" height="605" fill="white" style="fill-opacity: 0;"/> <!-- Rectángulo transparente -->
+                        <path d="M145.98 284.948C224.916 284.948 288.907 221.511 288.907 143.257C288.907 65.0024 224.916 1.56494 145.98 1.56494C67.0433 1.56494 3.05273 65.0024 3.05273 143.257C3.05273 221.511 67.0433 284.948 145.98 284.948Z" fill="#FFDD35" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M143.249 188.521C153.561 188.521 161.939 196.84 161.939 207.04C161.939 217.223 153.579 225.329 143.249 225.329C132.945 225.329 124.791 217.018 124.791 207.04C124.791 197.045 132.962 188.522 143.249 188.521ZM144.855 61.9316C163.07 61.9316 176.615 67.3358 185.591 75.4121C194.568 83.4893 199.045 94.2975 199.045 105.262C199.045 122.879 190.871 134.974 177.407 144.993L168.764 151.301L168.76 151.304C160.979 157.033 155.287 162.969 154.896 172.981H129.817C129.296 170.205 129.107 167.391 129.107 164.172C129.108 153.91 133.26 142.748 145.961 133.251L157.574 124.673C164.018 119.936 166.214 114.18 166.214 107.987C166.214 103.305 164.457 98.6669 160.868 95.2012C157.273 91.7294 151.918 89.5098 144.855 89.5098C130.475 89.5099 122.801 100.747 122.801 111.824C122.801 115.405 123.022 117.637 123.236 119.012L93.6475 117.96C93.1208 115.14 92.9307 112.181 92.9307 109.561C92.9307 96.6409 97.7719 84.7477 106.65 76.084C115.525 67.4239 128.495 61.9317 144.855 61.9316Z" fill="#006FB9" stroke="black" stroke-width="2.22266"/>
+                        <path d="M408.506 456.421C422.958 470.263 475.245 507.852 507.384 525.869C518.763 532.248 532.06 528.846 540.801 519.187C556.415 501.932 550.482 474.885 530.206 463.387C525.238 460.57 520.293 457.455 513.872 453.101C506.796 434.809 502.455 413.541 502.414 413.306C501.445 408.416 496.78 405.296 492.027 406.294C487.285 407.303 484.23 412.105 485.21 416.983C485.305 417.509 486.757 424.647 489.359 434.279L486.578 432.116C484.506 430.501 482.314 429.207 480.043 428.164C477.852 425.021 475.007 420.684 472.359 416.668C467.156 408.789 460.704 398.995 454.02 389.806C451.11 385.822 445.616 385.021 441.731 388.005C437.836 390.978 437.068 396.642 439.978 400.649C446.361 409.375 465.027 438.095 465.027 438.095C455.908 429.447 434.492 408.933 427.436 401.325C424.079 397.718 418.531 397.584 415.013 401.028C411.559 404.424 411.375 410.19 414.721 413.809C416.587 415.815 418.679 417.992 420.893 420.244L420.462 419.831C416.916 416.434 411.357 416.639 408.055 420.288C404.752 423.938 404.95 429.657 408.497 433.054C411.194 435.638 414.149 438.403 417.215 441.21C414.078 440.142 410.468 440.951 408.063 443.61C404.76 447.259 404.958 452.978 408.505 456.376L408.494 456.387L408.506 456.421Z" fill="#F7D3BF" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M454.192 450.092L420.475 419.841L454.192 450.092Z" fill="#F7D3BF"/>
+                        <path d="M454.192 450.092L420.475 419.841" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M443.373 463.521L417.217 441.231L443.373 463.521Z" fill="#F7D3BF"/>
+                        <path d="M443.373 463.521L417.217 441.231" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M474.939 443.761L473.082 445.813" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M464.42 455.386L462.562 457.439" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M453.899 467.012L452.042 469.064" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M660.172 354.2C694.936 396.404 710.344 442.607 699.984 459.096C687.069 479.633 626.755 488.65 528.734 444.678L487.9 522.123C546.14 560.121 691.297 581.932 751.286 537.067C776.295 518.363 791.098 488.746 786.778 438.257C783.944 405.119 750.558 250.945 620.282 244.349C620.236 244.349 588.987 244.349 588.987 244.349" fill="white"/>
+                        <path d="M660.172 354.2C694.936 396.404 710.344 442.607 699.984 459.096C687.069 479.633 626.755 488.65 528.734 444.678L487.9 522.123C546.14 560.121 691.297 581.932 751.286 537.067C776.295 518.363 791.098 488.746 786.778 438.257C783.944 405.119 750.558 250.945 620.282 244.349C620.236 244.349 588.987 244.349 588.987 244.349" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M490.501 515.478L483.811 512.26L522.462 454.841L490.501 515.478Z" fill="black"/>
+                        <path d="M562.165 460.616L524.064 539.049" stroke="black" stroke-width="2.22266" stroke-linecap="round"/>
+                        <ellipse cx="6.37274" cy="6.1941" rx="6.37274" ry="6.1941" transform="matrix(0.0170109 0.999855 0.999838 -0.0180065 505.488 515.071)" fill="black"/>
+                        <path d="M733.321 588.91C715.684 514.173 706.625 431.454 705.634 336.038C705.123 286.872 665.791 246.866 617.988 246.866H557.333C509.484 246.866 470.168 286.888 469.672 336.07C468.712 431.391 459.173 514.03 440.514 588.703C439.43 593.052 440.328 597.577 442.991 601.114C445.639 604.635 449.65 606.658 453.986 606.658H719.803C724.108 606.658 728.087 604.667 730.735 601.194C733.399 597.705 734.343 593.228 733.321 588.91Z" fill="white"/>
+                        <path d="M471.222 336.085C470.323 425.479 461.667 510.445 442.017 589.101C440.004 597.178 445.888 605.049 454.002 605.049H719.804C727.841 605.049 733.725 597.306 731.82 589.26C713.238 510.54 705.016 425.511 704.086 336.037" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M186.385 392.854C190.487 396.795 193.276 399.272 196.719 402.3C216.873 419.925 242.608 440.698 261.363 453.443C272.147 460.772 285.687 458.52 295.189 449.623C312.098 433.789 308.498 406.416 289.343 393.318C284.522 390.021 279.78 386.439 273.609 381.438C268.026 362.585 265.401 341.004 265.379 340.766C264.805 335.806 260.41 332.29 255.599 332.871C250.799 333.464 247.375 337.984 247.962 342.933C248.014 343.466 248.89 350.709 250.711 360.537L248.116 358.139C248.116 358.139 223.569 331.442 211.544 317.424C207.774 313.624 203.41 312.32 198.771 315.651C194.667 319.732 194.884 325.091 198.331 329.236C205.364 338.324 222.617 358.409 222.617 358.409C214.23 348.993 211 352.621 208.317 354.573C204.279 359.13 206.111 364.853 208.136 367.291C208 367.137 202.116 361.932 197.172 366.67C193.635 370.068 193.824 376.531 196.641 379.607C193.603 378.269 188.649 378.143 186.178 380.737C180.143 387.078 186.384 392.876 186.384 392.876L186.385 392.854Z" fill="#F7D3BF" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M251.796 400.95C236.557 376.209 250.763 360.469 250.763 360.469" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M218.822 353.341L238.962 372.141C242.429 375.379 242.815 381.003 239.792 384.712C236.781 388.41 231.524 388.782 228.057 385.544L207.916 366.744C204.449 363.506 204.064 357.882 207.086 354.173C210.098 350.475 215.355 350.102 218.822 353.341Z" fill="#F7D3BF" stroke="black" stroke-width="2.22266" stroke-linejoin="round"/>
+                        <path d="M207.927 366.732L226.303 383.889C229.77 387.127 230.155 392.752 227.132 396.46C224.121 400.158 218.864 400.531 215.397 397.293L197.022 380.136C193.555 376.898 193.169 371.273 196.192 367.565C199.203 363.867 204.46 363.494 207.927 366.732Z" fill="#F7D3BF" stroke="black" stroke-width="2.22266" stroke-linejoin="round"/>
+                        <path d="M197.013 380.124L210.261 392.494C213.728 395.732 214.114 401.356 211.091 405.065C208.08 408.763 202.823 409.136 199.356 405.897L186.108 393.527C182.641 390.289 182.255 384.664 185.278 380.956C188.289 377.258 193.546 376.885 197.013 380.124Z" fill="#F7D3BF" stroke="black" stroke-width="2.22266" stroke-linejoin="round"/>
+                        <path d="M251.535 445.888L245.341 441.09L284.828 387.736L251.535 445.888Z" fill="black"/>
+                        <path d="M587.638 244.362C555.243 244.012 515.601 250.623 486.984 268.26C459.436 285.196 440.39 305.222 428.544 335.891L389.831 433.459L290.618 380.613L245.835 457.707C295.542 484.648 346.658 510.952 378.651 525.307C408.289 536.348 440.792 530.771 457.996 502.811C464.051 492.965 481.27 447.336 487.077 432.089L514.687 335.844" fill="white"/>
+                        <path d="M587.638 244.362C555.243 244.012 515.601 250.623 486.984 268.26C459.436 285.196 440.39 305.222 428.544 335.891L389.831 433.459L290.618 380.613L245.835 457.707C295.542 484.648 346.658 510.952 378.651 525.307C408.289 536.348 440.792 530.771 457.996 502.811C464.051 492.965 481.27 447.336 487.077 432.089L514.687 335.844" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M389.43 433.155L400.269 439.528" stroke="black" stroke-width="2.22266" stroke-linecap="round"/>
+                        <path d="M318.12 395.781L275.535 472.896" stroke="black" stroke-width="2.22266" stroke-linecap="round"/>
+                        <ellipse cx="6.35639" cy="6.20986" rx="6.35639" ry="6.20986" transform="matrix(-0.112266 0.993529 0.992639 0.122545 262.25 445.092)" fill="black"/>
+                        <g clip-path="url(#clip1_3188_24284)">
+                        <path d="M568.345 293.308C568.345 293.308 578.085 339.782 548.911 372.331" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M548.91 376.681C551.245 376.681 553.137 374.734 553.137 372.332C553.137 369.929 551.245 367.982 548.91 367.982C546.575 367.982 544.683 369.929 544.683 372.332C544.683 374.734 546.575 376.681 548.91 376.681Z" fill="black"/>
+                        <path d="M605.818 293.308C605.818 293.308 596.078 339.782 625.252 372.331" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M625.235 376.681C627.57 376.681 629.463 374.734 629.463 372.332C629.463 369.929 627.57 367.982 625.235 367.982C622.901 367.982 621.008 369.929 621.008 372.332C621.008 374.734 622.901 376.681 625.235 376.681Z" fill="black"/>
+                        <path d="M616.974 222.044H557.17C543.389 222.044 502.291 225.166 502.384 252.761C502.492 286.122 553.237 293.929 585.849 291.985C586.267 291.985 586.654 291.985 587.056 291.985C587.459 291.985 587.862 291.985 588.264 291.985C620.891 293.929 671.621 286.138 671.729 252.761C671.822 225.166 630.724 222.044 616.943 222.044H616.974Z" fill="#FFDD35" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                        <g clip-path="url(#clip2_3188_24284)">
+                        <path d="M682.314 116.861C677.096 109.66 673.008 101.614 670.484 93.0111C662.447 65.624 637.764 45.6771 608.528 45.6771C577.046 45.6771 551.419 72.0605 545.596 102.682C545.225 102.682 532.202 106.776 530.529 121.163C529.151 133 536.197 141.365 543.769 144.615V245.624H543.924C543.924 246.038 543.862 246.436 543.862 246.85C543.862 271.37 563.172 291.253 587.034 291.253C610.897 291.253 630.207 271.386 630.207 246.85C630.207 246.436 630.16 246.038 630.145 245.624H630.3V223.207H630.408C666.163 223.207 695.136 193.399 695.136 156.612C695.136 141.715 690.366 127.95 682.314 116.861Z" fill="#F7D3BF" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M630.408 223.223C613.73 223.223 598.524 216.723 587.034 206.064" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M564.255 128.826L539.015 120.287" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M628.596 257.891C606.128 252.351 598.337 235.526 586.012 206.909C605.473 220.219 617.075 223.819 630.049 223.819C631.034 232.47 630.144 251.518 628.596 257.891Z" fill="black"/>
+                        <path d="M640.52 115.396L643.175 126.368C644.301 131.021 647.587 134.724 651.886 136.599C654.699 137.826 656.95 140.349 657.738 143.636C659.088 149.192 655.78 154.816 650.378 156.182" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M656.355 106.479C660.817 110.158 665.519 111.092 670.419 109.774" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M666.287 129.356C668.433 128.801 669.674 126.311 669.058 123.794C668.442 121.277 666.204 119.687 664.058 120.242C661.912 120.797 660.672 123.287 661.287 125.804C661.903 128.321 664.142 129.911 666.287 129.356Z" fill="black"/>
+                        <path d="M621.767 111.908C619.479 117.298 615.744 120.355 610.789 121.533" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M621.856 140.85C624.002 140.295 625.242 137.805 624.626 135.288C624.011 132.771 621.772 131.181 619.626 131.736C617.481 132.291 616.24 134.781 616.856 137.298C617.471 139.815 619.71 141.405 621.856 140.85Z" fill="black"/>
+                        <path d="M651.05 169.58C651.05 169.58 639.436 164.275 632.468 173.038" stroke="black" stroke-width="2.22266" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M571.998 52.6873C549.653 65.1939 537.59 85.539 531.334 100.85C526.24 113.308 524.737 126.978 526.89 140.313C528.996 153.33 533.626 172.129 543.753 193.749C543.753 193.749 579.4 175.81 563.729 142.719C559.672 145.411 554.701 146.766 549.39 146.128C539.479 144.918 531.504 136.633 530.451 126.421C529.073 113.006 539.247 101.678 552.007 101.678C563.977 101.678 573.686 111.667 573.686 123.983L573.887 126.468C574.088 128.938 575.761 131.073 578.099 131.678C580.437 132.283 583.302 132.029 585.424 131.136C588.66 129.798 590.627 126.421 590.286 122.852C589.45 114.344 588.536 98.5714 591.742 87.5146C593.213 82.4004 598.648 79.214 603.65 80.5683C622.65 85.6506 636.493 81.6835 636.493 81.6835C636.493 81.6835 651.591 78.8476 651.855 62.8519C651.855 62.8519 618.608 26.6066 571.983 52.7032L571.998 52.6873Z" fill="#006FB9" stroke="black" stroke-width="2.22266" stroke-linejoin="round"/>
+                        </g>
+                        </g>
+                        <defs>
+                        <clipPath id="clip0_3188_24284">
+                        <rect width="788" height="605" fill="white"/>
+                        </clipPath>
+                        <clipPath id="clip1_3188_24284">
+                        <rect width="172.458" height="156.229" fill="white" transform="translate(500.844 220.451)"/>
+                        </clipPath>
+                        <clipPath id="clip2_3188_24284">
+                        <rect width="248.257" height="336.037" fill="white" transform="translate(463.68 -16.9355)"/>
+                        </clipPath>
+                        </defs>
+                    </svg>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- LOADING -->
+        <div id="loadingIndicator" class="hidden py-12 text-center">
+            <div class="inline-block relative w-14 h-14 mb-3">
+                <div class="absolute top-0 left-0 w-full h-full border-4 border-gray-200 rounded-full"></div>
+                <div class="absolute top-0 left-0 w-full h-full border-4 border-coppel-blue rounded-full border-t-transparent animate-spin"></div>
+            </div>
+            <p class="text-base text-coppel-blue font-medium animate-pulse">Buscando información...</p>
+        </div>
+
+        <!-- RESULTS WRAPPER (Incluye Tarjetas e Imagen) -->
+        <div id="resultsWrapper" class="hidden mt-6">
+            <div class="flex flex-col lg:flex-row items-center lg:items-start gap-8">
+                
+                <!-- Columna Izquierda: Resultados -->
+                <div id="resultsList" class="w-full space-y-6">
+                    <!-- Cards injected via JS -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- NEW SEARCH BUTTON (Hidden on load, shown via JS if needed, but mainly inside No Results now) -->
+        <div id="newSearchArea" class="hidden text-center mt-12 animate-enter">
+            <!-- Este botón se ocultó para moverlo al footer de la tarjeta de resultados -->
+        </div>
+
+        <!-- NO RESULTS -->
+        <div id="noResults" class="hidden bg-white rounded-xl shadow-card p-10 text-center max-w-xl mx-auto animate-enter mt-6">
+            <!-- Título eliminado según solicitud -->
+            
+            <div class="flex justify-center mb-6">
+                <!-- SVG Personalizado para Sin Resultados (Actualizado) -->
+                <svg width="170" height="161" viewBox="0 0 170 161" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M85 160C131.392 160 169 124.407 169 80.5C169 36.5934 131.392 1 85 1C38.6081 1 1 36.5934 1 80.5C1 124.407 38.6081 160 85 160Z" fill="#FF8575" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M122.801 101.342L100.604 80.3336L123.418 58.7419C125.016 57.2296 125.054 54.8085 123.496 53.3335L114.122 44.4619C112.568 42.9905 110.009 43.0201 108.408 44.536L85.5938 66.1277L63.4004 45.1232C61.8456 43.6517 59.2876 43.6813 57.6858 45.1973L48.0517 54.3152C46.4538 55.8275 46.4149 58.2487 47.9734 59.7237L70.1707 80.7318L47.3568 102.323C45.7589 103.836 45.7201 106.257 47.2786 107.732L56.6522 116.603C58.2069 118.075 60.765 118.045 62.3668 116.529L85.1807 94.9377L107.378 115.946C108.933 117.417 111.491 117.388 113.093 115.872L122.727 106.754C124.324 105.241 124.363 102.82 122.805 101.345L122.801 101.342Z" fill="white" stroke="black" stroke-width="2" stroke-miterlimit="10"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-coppel-dark mb-2">Sin resultados</h3>
+            <p class="text-base text-gray-500 mb-8">El NSS ingresado no figura en el listado de rechazos actual.</p>
+            
+            <!-- Botón Nueva Consulta Replicado -->
+            <button onclick="resetUI()" class="btn-primary py-3 px-10 text-base font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 mx-auto">
+                <span>Nueva Consulta</span>
+                <i class="fa-solid fa-chevron-right text-sm"></i>
+            </button>
+        </div>
+
+        <!-- ERROR STATE -->
+        <div id="errorState" class="hidden max-w-lg mx-auto mt-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r shadow-sm animate-enter">
+            <div class="flex items-center">
+                <i class="fa-solid fa-triangle-exclamation text-red-500 mr-3 text-xl"></i>
+                <div>
+                    <h4 class="font-bold text-red-800">Error de conexión</h4>
+                    <p class="text-sm text-red-600" id="errorText">No se pudo conectar a la base de datos.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Espacio Footer -->
+    <div class="pb-6"></div>
+
+    <script>
+        // --- CONFIG ---
+        const GOOGLE_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQlmCL0jSwTVjOS3k8uTDOfKdT7tbNID0Hpu2qFHPwQHx0hFWAyLA2sPSkV92Kprg/pub?output=csv';
+        const HEADER_ROW_INDEX = 2; 
+
+        let cachedData = null;
+
+        function cleanInput(input) {
+            input.value = input.value.replace(/[^0-9]/g, '');
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') performSearch();
+        }
+
+        function resetUI() {
+            document.getElementById('nssInput').value = '';
+            // Mostrar la sección inicial (Formulario + Imagen Nueva)
+            document.getElementById('searchContainer').classList.remove('hidden');
+            document.getElementById('initialIllustration').classList.remove('hidden'); // Asegurar que la imagen vuelva
+            
+            // Ocultar resultados
+            document.getElementById('resultsWrapper').classList.add('hidden'); 
+            document.getElementById('resultsList').innerHTML = '';
+            document.getElementById('newSearchArea').classList.add('hidden');
+            document.getElementById('noResults').classList.add('hidden');
+            document.getElementById('nssInput').focus();
+        }
+
+        // Modificado para aceptar refresh forzado y extraer el mensaje del header
+        async function fetchAndParseData(forceRefresh = false) {
+            if (cachedData && !forceRefresh) return cachedData;
+            try {
+                const response = await fetch(GOOGLE_SHEET_CSV_URL);
+                const csvText = await response.text();
+                return new Promise((resolve, reject) => {
+                    Papa.parse(csvText, {
+                        header: false, skipEmptyLines: true,
+                        complete: function(results) {
+                            const raw = results.data;
+                            
+                            // Lógica para extraer mensaje de A1:I1 (Fila 0)
+                            if (raw.length > 0) {
+                                // Tomar la primera fila y las columnas de 0 a 8 (A a I)
+                                const row0 = raw[0].slice(0, 9);
+                                // Unir celdas que no estén vacías
+                                const message = row0.filter(cell => cell && cell.trim() !== '').join(' ');
+                                
+                                const msgTicker = document.getElementById('statusTicker');
+                                const msgText = document.getElementById('statusText');
+                                
+                                if (message.trim().length > 0) {
+                                    msgText.textContent = message;
+                                    msgTicker.classList.remove('hidden');
+                                } else {
+                                    msgTicker.classList.add('hidden');
+                                }
+                            }
+
+                            if (raw.length <= HEADER_ROW_INDEX) { reject("Error CSV"); return; }
+                            const headers = raw[HEADER_ROW_INDEX].map(h => h.trim());
+                            const data = raw.slice(HEADER_ROW_INDEX + 1).map(row => {
+                                let obj = {};
+                                headers.forEach((h, i) => obj[h] = row[i] ? row[i].trim() : '');
+                                return obj;
+                            }).filter(r => r['NSS'] && r['NSS'].length > 0);
+                            cachedData = data;
+                            resolve(data);
+                        },
+                        error: (err) => reject(err)
+                    });
+                });
+            } catch (e) { throw e; }
+        }
+
+        async function performSearch() {
+            const nssInput = document.getElementById('nssInput');
+            const nss = nssInput.value.trim();
+            const errorState = document.getElementById('errorState');
+            const errorTitle = errorState.querySelector('h4');
+            const errorText = document.getElementById('errorText');
+
+            // Reiniciar estado de error visual
+            errorState.classList.add('hidden');
+
+            if (!nss) {
+                nssInput.focus();
+                return;
+            }
+            
+            // VALIDACIÓN: Verificar que sean exactamente 11 dígitos
+            if (nss.length !== 11) {
+                errorTitle.textContent = "Requisito de consulta";
+                errorText.textContent = "Se requieren 11 dígitos para realizar la consulta.";
+                errorState.classList.remove('hidden');
+                return;
+            }
+            
+            // UI Transition: Ocultar todo el bloque de búsqueda inicial
+            document.getElementById('searchContainer').classList.add('hidden');
+            
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            document.getElementById('noResults').classList.add('hidden');
+            // document.getElementById('errorState').classList.add('hidden'); // Ya se ocultó arriba
+
+            try {
+                // Usamos fetchAndParseData sin forzar refresh al buscar, 
+                // ya que el intervalo se encarga de mantenerlo fresco en segundo plano
+                const data = await fetchAndParseData(); 
+                document.getElementById('loadingIndicator').classList.add('hidden');
+                const found = data.filter(r => r['NSS'] === nss);
+
+                if (found.length > 0) {
+                    renderResults(found);
+                } else {
+                    document.getElementById('noResults').classList.remove('hidden');
+                }
+            } catch (error) {
+                document.getElementById('loadingIndicator').classList.add('hidden');
+                
+                // Restaurar mensaje de error de conexión por defecto
+                errorTitle.textContent = "Error de conexión";
+                errorText.textContent = "No se pudo conectar a la base de datos.";
+                errorState.classList.remove('hidden');
+            }
+        }
+
+        function renderResults(records) {
+            // Mostrar el contenedor padre (Wrapper) que tiene la lista y la imagen
+            const wrapper = document.getElementById('resultsWrapper');
+            const list = document.getElementById('resultsList');
+            wrapper.classList.remove('hidden');
+            list.innerHTML = ''; // Limpiar lista anterior
+
+            records.forEach(record => {
+                const getVal = (k) => record[k] || '--';
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl shadow-card border border-gray-100 animate-enter printable-area overflow-hidden';
+                
+                // Layout Aumentado (Zoom) + Footer con botón Nueva Consulta
+                card.innerHTML = `
+                    <div class="flex flex-col md:flex-row min-h-[160px]">
+                        <div class="bg-coppel-blue w-full md:w-2 h-3 md:h-auto"></div>
+                        
+                        <div class="flex-grow p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            
+                            <!-- Identity (Aumentado a 4 columnas para que el NSS quepa mejor) -->
+                            <div class="md:col-span-4 md:border-r border-gray-200 md:pr-6">
+                                <!-- MOVIDO: Tipo de Servicio ahora aquí arriba -->
+                                <div class="mb-3">
+                                    <span class="bg-blue-50 text-coppel-blue text-xs font-bold px-2.5 py-1 rounded-md uppercase border border-blue-100 inline-flex items-center">
+                                        <i class="fa-solid fa-file-contract mr-1.5"></i>${getVal('Tiposervicio')}
+                                    </span>
+                                </div>
+                                
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">Cuenta NSS</span>
+                                <!-- Ajuste de tamaño: reducido de text-3xl a text-2xl para evitar desbordamiento -->
+                                <h3 class="text-lg md:text-xl lg:text-2xl font-bold text-coppel-blue tracking-tight break-words">${getVal('NSS')}</h3>
+                                <div class="text-sm text-gray-600 truncate mt-2 flex items-center">
+                                    <i class="fa-solid fa-store text-coppel-yellow mr-2 text-base"></i>
+                                    <span class="font-medium">${getVal('Canal') || getVal('Tienda') || getVal('Estado')}</span>
+                                </div>
+                            </div>
+
+                            <!-- Reason (Reducido a 5 columnas) -->
+                            <div class="md:col-span-5 px-2">
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                    <span class="bg-red-50 text-red-600 text-xs font-bold px-2 py-1 rounded uppercase border border-red-100">Rechazo</span>
+                                    <span class="text-sm text-gray-500 font-medium ml-auto">Fecha: ${getVal('Fecha de rechazo')}</span>
+                                </div>
+                                <h4 class="text-xl font-bold text-red-600 leading-snug mb-3">${getVal('Motivo de rechazo')}</h4>
+                                <div class="bg-gray-50 p-3 rounded-lg border-l-4 border-coppel-yellow">
+                                    <p class="text-sm text-gray-700 leading-relaxed"><span class="font-bold text-gray-900 block text-xs uppercase mb-1">Acción a Seguir:</span> ${getVal('Acción a seguir')}</p>
+                                </div>
+                            </div>
+
+                            <!-- Date & Print (3 columnas) -->
+                            <div class="md:col-span-3 flex flex-row md:flex-col items-center justify-between md:justify-center gap-4 md:pl-6 md:border-l border-gray-200">
+                                <div class="text-center bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-3 w-full md:w-auto shadow-sm">
+                                    <span class="block text-[10px] font-bold text-yellow-800 uppercase tracking-wide mb-1">Fecha Límite</span>
+                                    <span class="block text-xl font-bold text-coppel-dark">${getVal('Fecha de reinversión')}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- FOOTER: Botón de Nueva Consulta Integrado -->
+                    <div class="bg-gray-50 border-t border-gray-100 p-4 flex justify-center">
+                        <button onclick="resetUI()" class="btn-secondary py-2 px-6 text-sm font-bold flex items-center gap-2 shadow-sm bg-white hover:bg-gray-100 transition-colors">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            Nueva Consulta
+                        </button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // --- INICIALIZACIÓN ---
+        // Cargar datos inicialmente
+        fetchAndParseData(true);
+
+        // Actualizar constantemente (cada 10 segundos)
+        setInterval(() => {
+            fetchAndParseData(true).catch(e => console.log("Error actualizando datos:", e));
+        }, 10000); 
+
+    </script>
+</body>
+</html>
+    </textarea>
+
+    <!-- Pegamos aquí el código 2 intacto dentro de un textarea oculto -->
+    <textarea id="code-pagos" style="display:none;">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta Solicitudes de Pagos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        coppel: {
+                            blue: '#0059B2',
+                            dark: '#003366',
+                            yellow: '#FFCA05',
+                            gray: '#F4F6F8',
+                            text: '#333333',
+                            green: '#28a745'
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px rgba(0,0,0,0.07)',
+                        'hover': '0 10px 15px rgba(0,0,0,0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4F6F8;
+            color: #333333;
+            font-size: 16px; 
+        }
+
+        .btn-primary {
+            background-color: #0059B2;
+            color: white;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            background-color: #004494;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #0059B2;
+            border: 2px solid #0059B2;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #F0F7FF;
+        }
+
+        .coppel-input {
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .coppel-input:focus {
+            border-color: #0059B2;
+            box-shadow: 0 0 0 3px rgba(0, 89, 178, 0.15);
+            outline: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; margin-top: 10px; }
+            to { opacity: 1; margin-top: 0; }
+        }
+        .animate-enter {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        /* --- NUEVA ANIMACIÓN DE FLOTACIÓN --- */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Animación de rebote para el cargador */
+        @keyframes custom-bounce {
+            0%, 100% {
+                transform: translateY(0);
+                animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+            }
+            50% {
+                transform: translateY(-25%);
+                animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+            }
+        }
+        .animate-bounce-custom {
+            animation: custom-bounce 1s infinite;
+        }
+
+        /* Animación de vibración con pausa para error (RECHAZADO) */
+        @keyframes vibrate-with-pause {
+            0%, 10%, 100% { transform: translate(0); }
+            1%, 3%, 5%, 7%, 9% { transform: translate(-3px, 0); }
+            2%, 4%, 6%, 8% { transform: translate(3px, 0); }
+        }
+        
+        .animate-status-rejected {
+            animation: vibrate-with-pause 3s infinite ease-in-out;
+            display: inline-flex;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen bg-white md:bg-[#F4F6F8]">
+
+    <main class="flex-grow w-full max-w-7xl mx-auto px-6 py-6 flex flex-col justify-center">
+
+        <!-- Contenedor de Búsqueda -->
+        <div id="searchContainer" class="w-full transition-all duration-300 flex justify-center items-center">
+            
+            <div class="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 w-full">
+                
+                <!-- Cuadro de Consulta -->
+                <div class="w-full max-w-lg">
+                    <div class="bg-white rounded-xl shadow-card p-8 border border-gray-100">
+                        
+                        <!-- Logo Centrado (ELIMINADO) -->
+                        <div class="flex justify-center mb-6">
+                            
+                        </div>
+                        
+                        <h2 class="text-2xl md:text-3xl font-bold text-coppel-dark mb-2 text-center">Consulta Solicitudes de Pagos</h2>
+                        <p class="text-base text-gray-500 mb-6 text-center">Ingresa el NSS para consultar el estatus</p>
+
+                        <div class="flex flex-col gap-4">
+                            <div class="w-full relative">
+                                <label for="searchInput" class="block text-xs font-bold text-gray-600 mb-1.5 ml-1 uppercase tracking-wide">
+                                    NSS (11 dígitos numéricos)
+                                </label>
+                                <div class="relative">
+                                    <input type="text" id="searchInput" 
+                                        inputmode="numeric"
+                                        maxlength="11"
+                                        class="coppel-input w-full pl-4 pr-10 py-3 text-xl text-gray-800 placeholder-gray-300 font-medium tracking-wide"
+                                        placeholder="Ej: 76026100172"
+                                        onkeypress="handleKeyPress(event)"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-coppel-blue">
+                                        <i class="fa-solid fa-magnifying-glass text-xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="performSearch()" class="btn-primary py-3 px-6 font-bold text-lg w-full shadow-md hover:shadow-lg flex justify-center items-center gap-2 mt-2">
+                                <span>Buscar Información</span>
+                                <i class="fa-solid fa-arrow-right text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ilustración SVG Principal (Lado Derecho) -->
+                <div id="initialIllustration" class="hidden lg:flex w-full max-w-md justify-center">
+                    <!-- NUEVA IMAGEN SVG PARA PANTALLA PRINCIPAL CON ANIMACIÓN FLOTANTE -->
+                    <svg width="570" height="575" viewBox="0 0 570 575" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-2xl animate-float">
+                        <g clip-path="url(#clip0_0_1)">
+                        <path d="M206.386 435.538C218.715 446.969 263.351 478.028 290.738 492.876C300.379 498.104 311.732 495.253 319.223 487.239C332.514 473.022 327.702 450.857 310.611 441.557C306.207 439.16 301.879 436.531 296.193 432.799C290.162 417.707 286.462 400.16 286.427 399.966C285.601 395.932 281.624 393.358 277.573 394.181C273.531 395.014 270.928 398.975 271.763 403C271.844 403.434 273.082 409.324 275.299 417.27L272.929 415.485C271.163 414.153 269.294 413.086 267.359 412.225C265.492 409.631 263.067 406.054 260.81 402.74C256.375 396.24 250.875 388.159 245.179 380.578C242.699 377.291 238.015 376.63 234.704 379.092C231.384 381.545 230.729 386.218 233.21 389.524C238.65 396.723 254.56 420.418 254.56 420.418C246.788 413.284 228.534 396.358 222.52 390.082C219.658 387.106 214.93 386.995 211.931 389.836C208.987 392.638 208.831 397.396 211.683 400.382C213.273 402.036 215.056 403.833 216.943 405.69L216.576 405.35C213.553 402.547 208.816 402.716 206.001 405.727C203.186 408.738 203.354 413.457 206.377 416.26C208.676 418.391 211.195 420.673 213.808 422.988C211.134 422.107 208.058 422.775 206.007 424.968C203.192 427.979 203.361 432.698 206.384 435.501L206.375 435.51L206.386 435.538Z" fill="#F7D3BF" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M245.326 430.316L216.587 405.358Z" fill="#F7D3BF"/>
+                        <path d="M245.326 430.316L216.587 405.358" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M236.104 441.395L213.811 423.005Z" fill="#F7D3BF"/>
+                        <path d="M236.104 441.395L213.811 423.005" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M263.01 425.093L261.427 426.786" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M254.043 434.684L252.46 436.377" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M245.076 444.276L243.493 445.969" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M420.89 351.202C450.521 386.022 463.653 424.141 454.823 437.745C443.816 454.689 392.408 462.129 308.861 425.85L274.056 489.745C323.696 521.095 447.419 539.09 498.55 502.075C519.866 486.643 532.484 462.207 528.801 420.552C526.386 393.212 497.93 266.012 386.891 260.57C386.851 260.57 360.216 260.57 360.216 260.57" fill="#FFDD35"/>
+                        <path d="M420.89 351.202C450.521 386.022 463.653 424.141 454.823 437.745C443.816 454.689 392.408 462.129 308.861 425.85L274.056 489.745C323.696 521.095 447.419 539.09 498.55 502.075C519.866 486.643 532.484 462.207 528.801 420.552C526.386 393.212 497.93 266.012 386.891 260.57C386.851 260.57 360.216 260.57 360.216 260.57" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M276.273 484.263L270.571 481.608L303.515 434.235L276.273 484.263Z" fill="black"/>
+                        <path d="M337.356 438.999L304.881 503.71" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                        <ellipse cx="5.25782" cy="5.27941" rx="5.25782" ry="5.27941" transform="matrix(0.0175735 0.999846 0.999848 -0.01743 289.048 483.927)" fill="black"/>
+                        <path d="M483.237 544.847C468.204 483.186 460.483 414.94 459.638 336.217C459.203 295.653 425.679 262.647 384.935 262.647H333.236C292.453 262.647 258.942 295.667 258.519 336.244C257.701 414.887 249.571 483.068 233.666 544.677C232.743 548.265 233.508 551.998 235.778 554.916C238.035 557.821 241.454 559.49 245.149 559.49H471.715C475.384 559.49 478.776 557.847 481.033 554.982C483.303 552.103 484.109 548.41 483.237 544.847V544.847Z" fill="#FFDD35"/>
+                        <path d="M259.84 336.257C259.075 410.011 251.697 480.11 234.948 545.005C233.232 551.669 238.247 558.163 245.163 558.163H471.716C478.566 558.163 483.582 551.774 481.958 545.137C466.12 480.189 459.111 410.037 458.32 336.217" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M4.47605 369.521C1.69826 366.477 1.88753 361.795 4.89857 359.07C7.09191 357.085 10.1844 356.702 12.7622 357.814C10.3527 355.288 8.03418 352.805 5.922 350.49C3.1442 347.446 3.33348 342.764 6.34451 340.039C9.35555 337.314 14.0532 337.573 16.831 340.618L17.1682 340.987C15.4421 338.98 13.8151 337.043 12.3671 335.264C9.76249 332.063 10.2862 327.362 13.4088 324.856C16.5796 322.306 21.2476 322.841 23.8611 326.051C29.344 332.792 43.0746 348.032 50.2218 355.788C50.2218 355.788 39.3205 334.062 34.4845 326.453C32.2713 322.968 33.281 318.396 36.7498 316.269C40.2008 314.123 44.7909 315.207 46.9953 318.682C52.0561 326.692 56.8941 335.17 60.779 342.007C62.7518 345.478 64.8887 349.245 66.5391 351.977C68.3883 353.003 70.1465 354.218 71.801 355.704L74.0102 357.682C72.436 349.624 71.638 343.687 71.5908 343.25C71.069 339.194 73.9427 335.51 78.0021 335.051C82.0615 334.591 85.7988 337.513 86.3207 341.569C86.3317 341.754 88.6747 359.452 93.4988 374.921C99.0694 379.304 103.27 382.368 107.633 385.235C123.631 395.746 126.451 417.907 112.254 430.755C104.187 438.056 92.7182 439.904 83.6409 433.913C57.6839 416.779 15.8081 381.979 4.47456 369.558L4.48418 369.549L4.47605 369.521Z" fill="#F7D3BF" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M16.914 340.71L41.9264 366.426Z" fill="#F7D3BF"/>
+                        <path d="M16.914 340.71L41.9264 366.426" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12.9045 357.973L36.6949 379.151Z" fill="#F7D3BF"/>
+                        <path d="M12.9045 357.973L36.6949 379.151" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M56.3896 354.094C56.3896 354.094 35.7689 362.008 35.8017 388.087" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M74.4028 358.072C74.4028 358.072 62.472 370.891 75.6369 391.379" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M72.5929 426.848L67.3136 422.889L100.97 378.871L72.5929 426.848Z" fill="black"/>
+                        <path d="M359.066 260.581C331.455 260.292 297.667 265.747 273.276 280.298C249.796 294.271 233.562 310.793 223.465 336.097L190.468 416.594L105.905 372.993L67.7354 436.6C110.103 458.827 153.671 480.529 180.939 492.372C206.201 501.481 233.905 496.88 248.568 473.812C253.729 465.688 268.406 428.043 273.355 415.463L296.888 336.057" fill="#FFDD35"/>
+                        <path d="M359.066 260.581C331.455 260.292 297.667 265.747 273.276 280.298C249.796 294.271 233.562 310.793 223.465 336.097L190.468 416.594L105.905 372.993L67.7354 436.6C110.103 458.827 153.671 480.529 180.939 492.372C206.201 501.481 233.905 496.88 248.568 473.812C253.729 465.688 268.406 428.043 273.355 415.463L296.888 336.057" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M190.126 416.343L199.365 421.601" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M129.346 385.434L93.0498 449.204" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                        <ellipse cx="5.25975" cy="5.27746" rx="5.25975" ry="5.27746" transform="matrix(-0.118028 0.993034 0.993162 0.116547 81.752 426.191)" fill="black"/>
+                        <g clip-path="url(#clip1_0_1)">
+                        <path d="M342.622 300.964C342.622 300.964 350.924 339.306 326.058 366.161" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M326.057 369.75C328.047 369.75 329.661 368.143 329.661 366.161C329.661 364.179 328.047 362.573 326.057 362.573C324.067 362.573 322.454 364.179 322.454 366.161C322.454 368.143 324.067 369.75 326.057 369.75Z" fill="black"/>
+                        <path d="M374.562 300.964C374.562 300.964 366.26 339.306 391.126 366.161" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M391.112 369.75C393.102 369.75 394.715 368.143 394.715 366.161C394.715 364.179 393.102 362.573 391.112 362.573C389.122 362.573 387.509 364.179 387.509 366.161C387.509 368.143 389.122 369.75 391.112 369.75Z" fill="black"/>
+                        <path d="M384.07 242.167H333.097C321.351 242.167 286.322 244.744 286.401 267.51C286.493 295.035 329.745 301.476 357.541 299.872C357.897 299.872 358.227 299.872 358.571 299.872C358.914 299.872 359.257 299.872 359.6 299.872C387.409 301.476 430.648 295.048 430.74 267.51C430.819 244.744 395.79 242.167 384.044 242.167H384.07Z" fill="#FFDD35" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                        <g clip-path="url(#clip2_0_1)">
+                        <path d="M439.762 155.388C435.314 149.447 431.829 142.809 429.678 135.711C422.828 113.115 401.79 96.6582 376.871 96.6582C350.038 96.6582 328.195 118.426 323.232 143.689C322.915 143.689 311.815 147.067 310.39 158.937C309.215 168.703 315.22 175.604 321.674 178.286V261.622H321.806C321.806 261.964 321.754 262.292 321.754 262.634C321.754 282.864 338.212 299.268 358.551 299.268C378.89 299.268 395.349 282.877 395.349 262.634C395.349 262.292 395.309 261.964 395.296 261.622H395.428V243.128H395.52C425.996 243.128 450.69 218.534 450.69 188.184C450.69 175.893 446.625 164.537 439.762 155.388V155.388Z" fill="#F7D3BF" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M395.52 243.141C381.306 243.141 368.345 237.778 358.551 228.984" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M339.136 165.259L317.623 158.214" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M393.976 271.743C374.826 267.172 368.185 253.291 357.68 229.681C374.267 240.662 384.157 243.632 395.215 243.632C396.054 250.769 395.296 266.485 393.976 271.743Z" fill="black"/>
+                        <path d="M404.139 154.179L406.402 163.231C407.362 167.07 410.162 170.125 413.827 171.672C416.225 172.685 418.143 174.766 418.814 177.478C419.965 182.062 417.145 186.702 412.541 187.829" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M426.102 165.697C427.931 165.239 428.988 163.184 428.463 161.107C427.939 159.031 426.031 157.719 424.202 158.177C422.373 158.635 421.315 160.69 421.84 162.766C422.365 164.843 424.273 166.155 426.102 165.697Z" fill="black"/>
+                        <path d="M388.231 175.179C390.06 174.721 391.117 172.667 390.592 170.59C390.068 168.514 388.16 167.202 386.331 167.66C384.502 168.118 383.444 170.173 383.969 172.249C384.494 174.325 386.402 175.637 388.231 175.179Z" fill="black"/>
+                        <path d="M413.114 203.001C413.114 203.001 402.655 208.373 394.636 197.792" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M418.642 150.39C423.131 148.499 427.198 148.843 430.919 151.02" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M387.188 154.415C382.316 154.434 378.728 156.343 376.158 159.819" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M328.709 179.665C321.912 179.665 315.986 175.998 312.778 170.543C315.471 185.896 321.674 205.823 321.674 205.823C334.767 200.486 338.04 184.003 338.859 176.629C335.942 178.548 332.457 179.665 328.709 179.665V179.665Z" fill="#9CD7FF" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M392.286 95.3828C392.286 95.3828 381.952 77.0987 364.187 81.6599C348.018 85.8004 347.754 99.2867 347.926 99.8782C323.086 90.0461 306.733 108.133 316.54 126.325C316.883 126.969 315.418 128.454 313.201 130.229C305.004 136.775 302.088 147.908 306.007 157.609C306.509 158.845 306.971 159.962 307.367 160.869C308.423 163.287 309.624 165.036 310.931 166.245C310.205 163.682 309.68 160.908 310.535 157.99C312.158 149.459 319.694 143.005 328.405 142.861C338.04 142.716 346.012 149.919 347.055 159.199C347.332 159.291 347.609 159.397 347.873 159.515C350.011 160.422 352.466 160.264 354.578 159.278C358.63 157.399 357.653 148.881 360.98 148.842C366.18 148.776 372.198 153.442 376.818 148.842C381.437 144.241 380.263 141.099 378.798 133.725C388.037 136.735 406.448 142.664 415.331 138.76C425.863 134.133 427.922 129.335 428.49 124.222C433.941 125.116 441.121 118.294 443.021 112.05C447.786 96.3292 422.339 66.0442 392.273 95.3696L392.286 95.3828Z" fill="#9CD7FF"/>
+                        <path d="M392.286 95.3828C392.286 95.3828 381.952 77.0987 364.187 81.6599C348.018 85.8004 347.754 99.2867 347.926 99.8782C323.086 90.0461 306.733 108.133 316.54 126.325C316.883 126.969 315.418 128.454 313.201 130.229C305.004 136.775 302.088 147.908 306.007 157.609C306.509 158.845 306.971 159.962 307.367 160.869C308.423 163.287 309.624 165.036 310.931 166.245C310.205 163.682 309.68 160.908 310.535 157.99C312.158 149.459 319.694 143.005 328.405 142.861C338.04 142.716 346.012 149.919 347.055 159.199C347.332 159.291 347.609 159.397 347.873 159.515C350.011 160.422 352.466 160.264 354.578 159.278C358.63 157.399 357.653 148.881 360.98 148.842C366.18 148.776 372.198 153.442 376.818 148.842C381.437 144.241 380.263 141.099 378.798 133.725C388.037 136.735 406.448 142.664 415.331 138.76C425.863 134.133 427.922 129.335 428.49 124.222C433.941 125.116 441.121 118.294 443.021 112.05C447.786 96.3292 422.339 66.0442 392.273 95.3696L392.286 95.3828Z" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                        <g clip-path="url(#clip3_0_1)">
+                        <path d="M97.2091 296.094V315.618V371.808V400.856C97.2091 405.808 94.0345 407.046 92.4472 407.046H6.25712C2.44761 407.046 1.17777 402.919 1.01904 400.856V296.094C1.01904 290.761 4.51109 289.427 6.25712 289.427H92.4472C97.0187 289.427 97.5266 293.872 97.2091 296.094Z" fill="white"/>
+                        <path d="M45.6243 304.3C47.1429 304.3 48.4259 305.363 48.4259 306.622C48.4259 307.579 49.1568 308.354 50.0585 308.354C50.961 308.354 51.6919 307.579 51.6919 306.622C51.6919 303.972 49.8108 301.738 47.2573 301.055L47.2573 298.779C47.2573 297.822 46.526 297.047 45.6243 297.047C44.7222 297.047 43.9913 297.822 43.9913 298.779L43.9913 301.055C41.437 301.738 39.5572 303.972 39.5572 306.622C39.5572 309.745 42.1671 312.291 45.4155 312.397C45.4473 312.399 45.4776 312.407 45.5095 312.407C47.0537 312.407 48.3107 313.447 48.3107 314.728C48.3107 315.985 47.028 317.049 45.5095 317.049C43.9913 317.049 42.7079 315.986 42.7079 314.728C42.7079 313.771 41.977 312.996 41.0749 312.996C40.1727 312.996 39.4419 313.771 39.4419 314.728C39.4419 317.416 41.3794 319.676 43.9905 320.321L43.9905 321.982C43.9905 322.939 44.7214 323.714 45.6235 323.714C46.5252 323.714 47.2565 322.939 47.2565 321.982L47.2565 320.265C49.7519 319.547 51.5758 317.337 51.5758 314.728C51.5758 311.605 48.9655 309.06 45.7171 308.954C45.6856 308.952 45.6558 308.944 45.6235 308.944C44.1046 308.944 42.8219 307.88 42.8219 306.622C42.8227 305.363 44.1054 304.3 45.6243 304.3Z" fill="#006FB9"/>
+                        <path d="M30.5415 383.714H46.7319" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M30.5415 370.38H46.7319" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M30.5415 357.046H46.7319" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M52.4463 383.714H61.9701" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M52.4463 370.38H61.9701" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M52.4463 357.046H61.9701" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M67.6841 383.714H77.2079" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M67.6841 370.38H77.2079" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M67.6841 357.046H73.3983" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M15.3042 398H83.8753" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M87.2075 324.713C97.4378 324.713 105.732 333.007 105.732 343.237C105.732 353.467 97.4379 361.761 87.2075 361.761C76.9773 361.761 68.6841 353.467 68.6841 343.237C68.6843 333.007 76.9774 324.714 87.2075 324.713Z" fill="#D3EAFF" stroke="black" stroke-width="2"/>
+                        <path d="M111.267 371.666L97.4709 359.306C101.575 356.868 103.765 353.357 104.347 351.906L118.636 364.724C120.609 366.558 121.574 369.477 119.374 371.845C117.173 374.213 113.733 373.958 111.267 371.666Z" fill="black" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <mask id="path-60-inside-1_0_1" fill="white">
+                        <rect x="17.209" y="334.19" width="46.6665" height="10.4762" rx="1.90476"/>
+                        </mask>
+                        <rect x="17.209" y="334.19" width="46.6665" height="10.4762" rx="1.90476" fill="#FFDD35" stroke="black" stroke-width="4" stroke-linejoin="round" mask="url(#path-60-inside-1_0_1)"/>
+                        <path d="M97.2091 315.141V295.617C97.2091 292.76 97.9731 288.951 92.4472 288.951C87.8758 288.951 33.0824 288.951 6.25712 288.951C4.51109 288.951 1.01904 290.284 1.01904 295.617C1.01904 300.951 1.01904 367.681 1.01904 400.379C1.01904 403.713 2.44761 406.57 6.25712 406.57C10.0666 406.57 65.3045 406.57 92.4472 406.57C94.0345 406.57 97.2091 405.332 97.2091 400.379C97.2091 395.427 97.2091 377.046 97.2091 371.332" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <ellipse cx="20.0661" cy="357.047" rx="2.85713" ry="2.85714" fill="black"/>
+                        <ellipse cx="20.0661" cy="370.381" rx="2.85713" ry="2.85714" fill="black"/>
+                        <ellipse cx="20.0661" cy="383.714" rx="2.85713" ry="2.85714" fill="black"/>
+                        <path d="M83.874 337.523C83.874 335.619 85.3026 334.19 87.6835 334.19C89.7999 334.19 91.493 335.94 91.493 337.999C91.493 339.428 90.7633 340.745 88.6359 341.809C87.6835 342.285 87.2073 342.761 87.2073 344.666C87.2073 346.571 87.2073 346.253 87.2073 346.571" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <ellipse cx="87.0975" cy="351.296" rx="1.31868" ry="1.31868" fill="black"/>
+                        </g>
+                        <defs>
+                        <clipPath id="clip0_0_1"><rect width="569.067" height="575" fill="white"/></clipPath>
+                        <clipPath id="clip1_0_1"><rect width="146.992" height="128.895" fill="white" transform="translate(285.088 240.854)"/></clipPath>
+                        <clipPath id="clip2_0_1"><rect width="211.599" height="277.244" fill="white" transform="translate(253.412 45)"/></clipPath>
+                        <clipPath id="clip3_0_1"><rect width="112" height="120" fill="white" transform="translate(0.0668945 288)"/></clipPath>
+                        </defs>
+                    </svg>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Indicador de Carga con Logo Animado -->
+        <div id="loadingIndicator" class="hidden py-12 text-center">
+            <div class="inline-block animate-bounce-custom mb-3">
+                <svg width="89" height="40" viewBox="0 0 89 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M37.7244 11.6689C41.1263 22.668 37.9386 32.0963 29.494 36.7954C21.4336 41.2806 10.6506 39.5061 4.92336 32.5586C-0.302023 26.2197 -1.46369 19.0569 1.89818 11.5391C4.98622 4.63362 10.4405 0.559064 18.1333 0.0565693C27.0582 -0.526431 33.4997 3.40048 37.7244 11.6689Z" fill="#F6D217"/>
+                    <path d="M68.8564 25.0084C66.3853 18.7283 67.4424 14.0472 71.7758 10.8855C75.5537 8.12907 81.0808 8.31865 84.7851 11.3317C88.5819 14.4199 89.6915 19.8048 87.4644 24.4549C83.7905 32.1257 72.8549 32.2062 68.8564 25.0084Z" fill="#F6D219"/>
+                    <path d="M57.0612 9.61106C63.4355 13.1178 65.58 18.3516 63.173 23.7944C60.9169 28.8959 55.0533 31.5542 49.9314 29.7976C44.578 27.9616 41.7067 22.2274 43.2356 16.4256C44.6923 10.8977 49.6044 8.35251 57.0612 9.61106Z" fill="#F6D219"/>
+                </svg>
+            </div>
+            <p class="text-base text-coppel-blue font-medium animate-pulse">Buscando en registros...</p>
+        </div>
+
+        <!-- Resultados -->
+        <div id="resultsWrapper" class="hidden mt-6">
+            <div id="resultsList" class="w-full space-y-6">
+            </div>
+        </div>
+
+        <!-- Sin Resultados -->
+        <div id="noResults" class="hidden bg-white rounded-xl shadow-card p-10 text-center max-w-xl mx-auto animate-enter mt-6 border border-gray-100">
+            <div class="flex justify-center mb-6">
+                 <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#FF8575" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" x2="12" y1="8" y2="12"></line>
+                    <line x1="12" x2="12.01" y1="16" y2="16"></line>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-coppel-dark mb-2">Sin coincidencias</h3>
+            <p class="text-base text-gray-500 mb-8">No encontramos solicitudes con ese NSS.</p>
+            
+            <button onclick="resetUI()" class="btn-primary py-3 px-10 text-base font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 mx-auto">
+                <span>Nueva Búsqueda</span>
+            </button>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden max-w-lg mx-auto mt-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r shadow-sm animate-enter">
+            <div class="flex items-center">
+                <i class="fa-solid fa-triangle-exclamation text-red-500 mr-3 text-xl"></i>
+                <div>
+                    <h4 class="font-bold text-red-800">Atención</h4>
+                    <p class="text-sm text-red-600" id="errorText">Carga primero el archivo CSV o verifica la conexión.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Espacio Footer -->
+    <div class="pb-6"></div>
+
+    <script>
+        // --- CONFIGURACIÓN ---
+        const GOOGLE_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQuRHImZo38SH_SjmVEKZ0LlIJfJye7jSrV7eP_PaRDTfFPydEW1qmsKh-zJp9xe2Wf2bZCnvgbuv2d/pub?output=csv';
+        const HEADER_ROW_INDEX = 2; 
+
+        let cachedData = null;
+
+        function cleanInput(input) {
+            input.value = input.value.replace(/[^0-9]/g, '');
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') performSearch();
+        }
+
+        function resetUI() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchContainer').classList.remove('hidden');
+            document.getElementById('resultsWrapper').classList.add('hidden'); 
+            document.getElementById('resultsList').innerHTML = '';
+            document.getElementById('noResults').classList.add('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('searchInput').focus();
+        }
+
+        async function fetchFromURL() {
+            if (!GOOGLE_SHEET_CSV_URL) return;
+            try {
+                const response = await fetch(GOOGLE_SHEET_CSV_URL);
+                const csvText = await response.text();
+                Papa.parse(csvText, {
+                    header: false, 
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        processCSVData(results.data);
+                    }
+                });
+            } catch (e) {
+                console.log("Esperando carga manual de archivo...");
+            }
+        }
+
+        function processCSVData(rawRows) {
+            if (rawRows.length <= HEADER_ROW_INDEX) {
+                showError("El archivo CSV parece estar vacío o tener formato incorrecto.");
+                return;
+            }
+            
+            cachedData = rawRows.slice(HEADER_ROW_INDEX + 1).map(row => {
+                // Ajuste según bitácora: Nombre(3) + Apellido Paterno(4) + Apellido Materno(5)
+                const nombreCompleto = `${row[3] || ''} ${row[4] || ''} ${row[5] || ''}`.trim();
+                
+                return {
+                    fechaSolicitud: row[0] || '',
+                    nss: row[1] || '',
+                    tipoRegistro: row[2] || 'REGISTRO', 
+                    nombre: nombreCompleto,
+                    folio: row[6] || '',
+                    statusCode: row[7] || '',
+                    motivoRechazo: row[8] || '', 
+                    solicitante: row[9] || '',
+                    tipoPago: row[10] || '',
+                    fechaPago: row[11] || '',
+                    referencia: row[12] || ''
+                };
+            }).filter(r => r.nss || r.folio || r.nombre);
+        }
+
+        function performSearch() {
+            const inputVal = document.getElementById('searchInput').value.trim();
+            const errorState = document.getElementById('errorState');
+            
+            errorState.classList.add('hidden');
+
+            // VALIDACIÓN: Solo números y longitud exacta de 11
+            if (!inputVal) {
+                showError("Por favor ingresa un número de NSS.");
+                document.getElementById('searchInput').focus();
+                return;
+            }
+
+            if (inputVal.length !== 11) {
+                showError("El NSS debe tener exactamente 11 dígitos.");
+                return;
+            }
+
+            if (cachedData.length === 0) {
+                showError("No hay datos cargados. Por favor verifica la conexión a la bitácora.");
+                return;
+            }
+            
+            document.getElementById('searchContainer').classList.add('hidden');
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            document.getElementById('noResults').classList.add('hidden');
+
+            setTimeout(() => {
+                document.getElementById('loadingIndicator').classList.add('hidden');
+                
+                const found = cachedData.filter(item => 
+                    item.nss.includes(inputVal)
+                );
+
+                if (found.length > 0) {
+                    renderResults(found);
+                } else {
+                    document.getElementById('noResults').classList.remove('hidden');
+                }
+            }, 1200); 
+        }
+
+        function renderResults(records) {
+            const wrapper = document.getElementById('resultsWrapper');
+            const list = document.getElementById('resultsList');
+            wrapper.classList.remove('hidden');
+            list.innerHTML = '';
+
+            records.forEach(item => {
+                let pagoDisplay = item.fechaPago && item.fechaPago.trim().length > 0 ? item.fechaPago : '<span class="text-gray-400 italic text-sm">Pendiente</span>';
+                
+                const isPaid = item.referencia && item.referencia.toLowerCase().includes('sysafo');
+                // ACTUALIZADO: Ahora considera "-" como vacío/en proceso
+                const isReferenceEmpty = !item.referencia || item.referencia.trim() === '' || item.referencia.trim() === '-';
+                const hasRejectionMotive = item.motivoRechazo && item.motivoRechazo.trim().length > 1;
+
+                let statusColorClass = "border-l-8 border-gray-300"; 
+                let cardBgClass = "bg-white"; 
+                let infoBoxClass = "bg-white/40 border-gray-200/50 text-gray-700"; 
+                let infoTitleClass = "text-coppel-blue";
+                
+                let statusBadge = `
+                    <span class="inline-flex items-center bg-gray-600 text-white text-sm font-black px-4 py-1.5 rounded-full shadow-md uppercase tracking-wide">
+                        <i class="fa-solid fa-hourglass-half mr-2"></i> EN PROCESO
+                    </span>`;
+                
+                let rechazoDisplay = hasRejectionMotive 
+                    ? `<span class="font-bold text-red-600 bg-red-100/50 px-2 py-0.5 rounded border border-red-200">${item.motivoRechazo}</span>`
+                    : '<span class="text-gray-400 italic text-xs">Sin rechazos registrados</span>';
+
+                let finalReferencia = item.referencia || '';
+
+                if (isPaid) {
+                    statusColorClass = "border-l-8 border-coppel-green";
+                    cardBgClass = "bg-green-50"; 
+                    infoBoxClass = "bg-green-100 border-green-200 text-green-900"; 
+                    infoTitleClass = "text-green-700";
+                    statusBadge = `
+                        <span class="inline-flex items-center bg-green-600 text-white text-sm font-black px-4 py-1.5 rounded-full shadow-md uppercase tracking-wide">
+                            <i class="fa-solid fa-circle-check fa-beat mr-2" style="--fa-animation-duration: 1.2s;"></i> PAGADO
+                        </span>`;
+                } else if (isReferenceEmpty) {
+                    statusColorClass = "border-l-8 border-yellow-400";
+                    cardBgClass = "bg-yellow-50/50";
+                    infoBoxClass = "bg-yellow-100 border-yellow-200 text-yellow-900";
+                    infoTitleClass = "text-yellow-700";
+                    statusBadge = `
+                        <span class="inline-flex items-center bg-yellow-500 text-white text-sm font-black px-4 py-1.5 rounded-full shadow-md uppercase tracking-wide">
+                            <i class="fa-solid fa-spinner fa-spin mr-2"></i> EN PROCESO
+                        </span>`;
+                    finalReferencia = "Solicitud en proceso y se intentará el pago de 24 a 48 horas posteriores a la fecha de la solicitud";
+                } else if (hasRejectionMotive) {
+                    statusColorClass = "border-l-8 border-red-600";
+                    cardBgClass = "bg-red-50"; 
+                    infoBoxClass = "bg-red-100 border-red-200 text-red-900"; 
+                    infoTitleClass = "text-red-700";
+                    statusBadge = `
+                        <span class="inline-flex items-center bg-red-600 text-white text-sm font-black px-4 py-1.5 rounded-full shadow-md uppercase tracking-wide animate-status-rejected">
+                            <i class="fa-solid fa-circle-xmark fa-shake mr-2" style="--fa-animation-duration: 0.5s;"></i> RECHAZADO
+                        </span>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = `${cardBgClass} rounded-2xl shadow-lg animate-enter overflow-hidden ${statusColorClass} transition-all hover:shadow-xl border border-gray-100`;
+                
+                card.innerHTML = `
+                    <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 relative">
+                        <div class="lg:col-span-4 lg:border-r border-gray-200/50 lg:pr-8">
+                            <div class="mb-2">
+                                <span class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">TRABAJADOR</span>
+                            </div>
+                            <h3 class="text-xl font-black text-coppel-blue leading-tight mb-3 uppercase tracking-tight">${item.nombre}</h3>
+                            <div class="flex items-center gap-3">
+                                <div class="bg-blue-100/50 p-2 rounded-lg">
+                                    <i class="fa-solid fa-id-card text-coppel-blue"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] font-bold text-gray-400 uppercase">Número NSS</p>
+                                    <p class="text-base font-mono font-bold text-gray-800 tracking-wider">${item.nss}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 lg:px-4 flex flex-col justify-between">
+                            <div class="flex flex-col gap-4">
+                                <div class="flex justify-between items-center">
+                                    ${statusBadge}
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mt-2">
+                                    <div class="bg-white/60 p-3 rounded-xl border border-gray-100 shadow-sm">
+                                        <p class="text-[9px] font-black text-gray-400 uppercase mb-1">Fecha Solicitud</p>
+                                        <p class="text-sm font-bold text-gray-800">${item.fechaSolicitud}</p>
+                                    </div>
+                                    <div class="bg-white/60 p-3 rounded-xl border border-gray-100 shadow-sm">
+                                        <p class="text-[9px] font-black text-gray-400 uppercase mb-1">Intento Pago</p>
+                                        <p class="text-sm font-bold text-gray-800">${pagoDisplay}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 lg:pl-8 lg:border-l border-gray-200/50 flex flex-col gap-4">
+                            <div>
+                                <p class="text-[10px] font-black text-gray-400 uppercase mb-2 flex items-center">
+                                    <i class="fa-solid fa-circle-exclamation mr-1.5 text-red-400"></i> Rechazo bancario de la solicitud
+                                </p>
+                                <div class="text-sm leading-relaxed">${rechazoDisplay}</div>
+                            </div>
+                            <div class="${infoBoxClass} p-4 rounded-2xl border shadow-inner transition-colors duration-300">
+                                <p class="text-[10px] font-black uppercase mb-2 ${infoTitleClass}">Referencia o Nuevo Motivo de rechazo bancario</p>
+                                <p class="text-sm font-bold italic leading-snug">
+                                    ${finalReferencia}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            const footerBtn = document.createElement('div');
+            footerBtn.className = "flex justify-center pt-8 pb-4";
+            footerBtn.innerHTML = `
+                <button onclick="resetUI()" class="btn-secondary py-3 px-10 text-base font-bold flex items-center gap-3 bg-white hover:bg-gray-50 transition-all hover:-translate-y-1 shadow-md">
+                    <i class="fa-solid fa-magnifying-glass"></i> Nueva Consulta
+                </button>
+            `;
+            list.appendChild(footerBtn);
+        }
+
+        function showError(msg) {
+            document.getElementById('errorText').textContent = msg;
+            document.getElementById('errorState').classList.remove('hidden');
+        }
+
+        // --- INICIALIZACIÓN ---
+        // Carga inicial
+        fetchFromURL();
+
+        // Actualización continua cada 5 segundos (5000 ms)
+        setInterval(() => {
+            fetchFromURL().catch(e => console.log("Error actualizando bitácora:", e));
+        }, 5000);
+
+    </script>
+</body>
+</html>
+    </textarea>
+
+    <!-- 4. LOGICA DE INYECCIÓN Y PESTAÑAS -->
+    <script>
+        // Función para cambiar de pestaña
+        function switchTab(tabId) {
+            // Actualizar botones
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('btn-' + tabId).classList.add('active');
+
+            // Actualizar vistas (iframes)
+            document.getElementById('frame-rechazos').classList.add('hidden');
+            document.getElementById('frame-pagos').classList.add('hidden');
+            
+            const frame = document.getElementById('frame-' + tabId);
+            frame.classList.remove('hidden');
+
+            // RESETEAR LA VISTA: Llamar a la función resetUI() interna del iframe
+            try {
+                if (frame.contentWindow && frame.contentWindow.resetUI) {
+                    frame.contentWindow.resetUI();
+                }
+            } catch (e) {
+                console.error("No se pudo resetear la interfaz del iframe:", e);
+            }
+        }
+
+        // Función para inyectar el código original en los Iframes
+        window.addEventListener('load', function() {
+            // 1. Inyectar Rechazos
+            const rechazosCode = document.getElementById('code-rechazos').value;
+            const rechazosFrame = document.getElementById('frame-rechazos');
+            rechazosFrame.contentWindow.document.open();
+            rechazosFrame.contentWindow.document.write(rechazosCode);
+            rechazosFrame.contentWindow.document.close();
+
+            // 2. Inyectar Pagos
+            const pagosCode = document.getElementById('code-pagos').value;
+            const pagosFrame = document.getElementById('frame-pagos');
+            pagosFrame.contentWindow.document.open();
+            pagosFrame.contentWindow.document.write(pagosCode);
+            pagosFrame.contentWindow.document.close();
+        });
+    </script>
+</body>
+</html>
